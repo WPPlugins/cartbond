@@ -1,0 +1,208 @@
+<?php
+/**
+ * "More plugins" tab: our other free plugins, installed with WordPress's own installer.
+ *
+ * The list is built in: no requests to outside servers. When another Plugin Nest plugin goes
+ * live on WordPress.org, add it here and in the same file of every other live plugin.
+ *
+ * @package CartBond
+ */
+
+namespace CartBond;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Lists our other plugins with Install / Activate / Active buttons.
+ */
+final class More_Plugins {
+
+	/**
+	 * This plugin's WordPress.org slug (never listed on its own page).
+	 */
+	const SELF = 'cartbond';
+
+	/**
+	 * Our "hire us" page. "from" only says which plugin the link is in; nothing else is sent.
+	 */
+	const HIRE_URL = 'https://www.etechbyabbas.com/hire?from=cartbond';
+
+	/**
+	 * Our free plugins on WordPress.org, newest first.
+	 *
+	 * @return array<string, array{name: string, what: string, line: string, settings: string}> Slug => details.
+	 */
+	public static function plugins() {
+		return array(
+			'cartfence'       => array(
+				'name'     => 'CartFence',
+				'what'     => __( 'Fake order blocker for cash on delivery', 'cartbond' ),
+				'line'     => __( 'Stops fake cash on delivery orders at checkout, and shows on every order whether the buyer is good, new or risky.', 'cartbond' ),
+				'settings' => 'admin.php?page=cartfence',
+			),
+			'cartknock'       => array(
+				'name'     => 'CartKnock',
+				'what'     => __( 'Back in stock alerts', 'cartbond' ),
+				'line'     => __( 'Shoppers leave their email on a sold-out product. When it is back in stock, they get one email by itself.', 'cartbond' ),
+				'settings' => 'admin.php?page=cartknock',
+			),
+			'cartbrim'        => array(
+				'name'     => 'CartBrim',
+				'what'     => __( 'Side cart', 'cartbond' ),
+				'line'     => __( 'A cart that slides in after Add to cart. Shoppers change quantities and check out without leaving the page.', 'cartbond' ),
+				'settings' => 'admin.php?page=cartbrim',
+			),
+			'cartmeter'       => array(
+				'name'     => 'CartMeter',
+				'what'     => __( 'Shipping progress bar', 'cartbond' ),
+				'line'     => __( 'Shows shoppers how much more to spend for free shipping. The bar fills up as they add products.', 'cartbond' ),
+				'settings' => 'admin.php?page=cartmeter',
+			),
+			'cartpin'         => array(
+				'name'     => 'CartPin',
+				'what'     => __( 'Sticky add to cart bar', 'cartbond' ),
+				'line'     => __( 'Keeps the Add to cart button on screen while shoppers scroll down a product page.', 'cartbond' ),
+				'settings' => 'admin.php?page=cartpin',
+			),
+			'one-click-order' => array(
+				'name'     => 'One Click Order',
+				'what'     => __( 'Buy Now button and quick order form', 'cartbond' ),
+				'line'     => __( 'Shoppers skip the cart and checkout: one short form, and you get a normal WooCommerce order. Made for cash on delivery.', 'cartbond' ),
+				'settings' => 'admin.php?page=one-click-order',
+			),
+		);
+	}
+
+	/**
+	 * Plugin file of an installed plugin ("folder/file.php"), or '' when it is not installed.
+	 *
+	 * @param string $slug WordPress.org slug.
+	 * @return string
+	 */
+	public static function installed_file( $slug ) {
+		if ( ! function_exists( 'get_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		foreach ( get_plugins() as $file => $data ) {
+			// Folder name first; the text domain also finds a copy installed under another folder name.
+			if ( 0 === strpos( $file, $slug . '/' ) || ( isset( $data['TextDomain'] ) && $slug === $data['TextDomain'] ) ) {
+				return $file;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Prints the tab.
+	 */
+	public static function render() {
+		$plugins = self::plugins();
+		unset( $plugins[ self::SELF ] );
+		?>
+		<div class="cartbond-card cartbond-more">
+			<h2 class="cartbond-card__title"><?php esc_html_e( 'More plugins from Plugin Nest', 'cartbond' ); ?></h2>
+			<p class="cartbond-card__text"><?php esc_html_e( 'From the makers of CartBond. Free on WordPress.org, and each one adds one useful thing to your shop.', 'cartbond' ); ?></p>
+			<ul class="cartbond-more__list">
+				<?php foreach ( $plugins as $slug => $plugin ) : ?>
+					<li class="cartbond-more__item" data-cartbond-more="<?php echo esc_attr( $slug ); ?>">
+						<img class="cartbond-more__icon" src="<?php echo esc_url( CARTBOND_URL . 'assets/img/more/' . $slug . '.png' ); ?>" width="64" height="64" alt="">
+						<div class="cartbond-more__body">
+							<h3 class="cartbond-more__name"><?php echo esc_html( $plugin['name'] ); ?></h3>
+							<p class="cartbond-more__what"><?php echo esc_html( $plugin['what'] ); ?></p>
+							<p class="cartbond-more__line"><?php echo esc_html( $plugin['line'] ); ?></p>
+							<div class="cartbond-more__actions"><?php self::actions( $slug, $plugin ); ?></div>
+						</div>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		</div>
+		<?php
+		self::hire_box();
+	}
+
+	/**
+	 * "Need a plugin like this?" box (Help and More plugins tabs only: our own settings page, a plain link).
+	 */
+	public static function hire_box() {
+		?>
+		<div class="cartbond-card cartbond-hire">
+			<div class="cartbond-hire__body">
+				<h2 class="cartbond-card__title"><?php esc_html_e( 'Need a plugin like this?', 'cartbond' ); ?></h2>
+				<p class="cartbond-card__text"><?php esc_html_e( 'We build custom WordPress and WooCommerce plugins.', 'cartbond' ); ?></p>
+			</div>
+			<a class="button cartbond-hire__button" href="<?php echo esc_url( self::HIRE_URL ); ?>" target="_blank" rel="noopener">
+				<?php esc_html_e( 'Get a free quote', 'cartbond' ); ?>
+				<span class="screen-reader-text"><?php esc_html_e( '(opens in a new tab)', 'cartbond' ); ?></span>
+				<svg class="cartbond-hire__icon" viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false"><path d="M11.5 3.5h5v5M16.5 3.5 9 11M14.5 11.5v4a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			</a>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Buttons for one plugin: Install now / Activate / Active.
+	 *
+	 * @param string $slug   WordPress.org slug.
+	 * @param array  $plugin Details.
+	 */
+	private static function actions( $slug, array $plugin ) {
+		$file = self::installed_file( $slug );
+
+		if ( $file && is_plugin_active( $file ) ) {
+			echo '<span class="cartbond-more__state">' . esc_html__( 'Active', 'cartbond' ) . '</span>';
+			echo '<a class="button" href="' . esc_url( admin_url( $plugin['settings'] ) ) . '">' . esc_html__( 'Open settings', 'cartbond' ) . '</a>';
+			return;
+		}
+
+		if ( $file ) {
+			if ( current_user_can( 'activate_plugin', $file ) ) {
+				$url = wp_nonce_url(
+					add_query_arg(
+						array(
+							'action' => 'activate',
+							'plugin' => rawurlencode( $file ),
+						),
+						admin_url( 'plugins.php' )
+					),
+					'activate-plugin_' . $file
+				);
+				/* translators: %s: plugin name. */
+				echo '<a class="button button-primary" href="' . esc_url( $url ) . '" aria-label="' . esc_attr( sprintf( __( 'Activate %s', 'cartbond' ), $plugin['name'] ) ) . '">' . esc_html__( 'Activate', 'cartbond' ) . '</a>';
+			} else {
+				echo '<span class="cartbond-more__state cartbond-more__state--off">' . esc_html__( 'Installed', 'cartbond' ) . '</span>';
+			}
+			return;
+		}
+
+		if ( current_user_can( 'install_plugins' ) ) {
+			$base    = is_multisite() ? 'network_admin_url' : 'admin_url';
+			$install = wp_nonce_url(
+				add_query_arg(
+					array(
+						'action' => 'install-plugin',
+						'plugin' => $slug,
+					),
+					$base( 'update.php' )
+				),
+				'install-plugin_' . $slug
+			);
+			$details = add_query_arg(
+				array(
+					'tab'       => 'plugin-information',
+					'plugin'    => $slug,
+					'TB_iframe' => 'true',
+					'width'     => 772,
+					'height'    => 600,
+				),
+				$base( 'plugin-install.php' )
+			);
+			/* translators: %s: plugin name. */
+			echo '<a class="button button-primary" href="' . esc_url( $install ) . '" aria-label="' . esc_attr( sprintf( __( 'Install %s now', 'cartbond' ), $plugin['name'] ) ) . '">' . esc_html__( 'Install now', 'cartbond' ) . '</a>';
+			/* translators: %s: plugin name. */
+			echo '<a class="thickbox open-plugin-details-modal cartbond-more__details" href="' . esc_url( $details ) . '" aria-label="' . esc_attr( sprintf( __( 'More details about %s', 'cartbond' ), $plugin['name'] ) ) . '">' . esc_html__( 'More details', 'cartbond' ) . '</a>';
+			return;
+		}
+
+		echo '<a class="button" href="' . esc_url( 'https://wordpress.org/plugins/' . $slug . '/' ) . '" target="_blank" rel="noopener">' . esc_html__( 'See it on WordPress.org', 'cartbond' ) . '</a>';
+	}
+}

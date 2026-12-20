@@ -1,0 +1,105 @@
+/**
+ * CartBond — buyer pages: checkout, the page where the advance is paid, thank-you page and My Account.
+ * Colours stay soft so the box fits any theme.
+ */
+
+.cartbond-note,
+.cartbond-box {
+	--cartbond-tint: #fffbeb;
+	--cartbond-edge: #f59e0b;
+	box-sizing: border-box;
+	margin: 0 0 1.5em;
+	padding: 14px 18px;
+	border: 1px solid rgba(0, 0, 0, 0.08);
+	border-left: 4px solid var(--cartbond-edge);
+	border-radius: 8px;
+	background: var(--cartbond-tint);
+	color: inherit;
+	line-height: 1.5;
+}
+
+.cartbond-note p,
+.cartbond-box p {
+	margin: 0;
+}
+
+.cartbond-box--paid {
+	--cartbond-tint: #f0fdf4;
+	--cartbond-edge: #16a34a;
+}
+
+.cartbond-box--waiting {
+	--cartbond-tint: #eff6ff;
+	--cartbond-edge: #2563eb;
+}
+
+.cartbond-box--refunded,
+.cartbond-box--cancelled,
+.cartbond-box--link {
+	--cartbond-tint: #f6f7f7;
+	--cartbond-edge: #8c8f94;
+}
+
+.cartbond-box__title {
+	font-weight: 700;
+}
+
+.cartbond-box__text + .cartbond-box__rows,
+.cartbond-box__title + .cartbond-box__text {
+	margin-top: 4px;
+}
+
+.cartbond-box__rows {
+	display: grid;
+	gap: 4px;
+	max-width: 360px;
+	margin: 12px 0 0;
+	padding: 0;
+}
+
+.cartbond-box__rows > div {
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.cartbond-box__rows dt,
+.cartbond-box__rows dd {
+	margin: 0;
+	padding: 0;
+	font-weight: 400;
+}
+
+.cartbond-box__due {
+	padding-top: 4px;
+	border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.cartbond-box__due dt,
+.cartbond-box__due dd {
+	font-weight: 700;
+}
+
+.cartbond-box__action {
+	margin-top: 12px !important;
+}
+
+.cartbond-box a.cartbond-box__pay {
+	display: inline-block;
+	text-decoration: none;
+}
+
+.cartbond-instructions {
+	margin-top: 12px;
+}
+
+.cartbond-instructions > :last-child {
+	margin-bottom: 0;
+}
+
+/* Checkout: the text under the payment method (block checkout). */
+
+.cartbond-block-desc {
+	margin: 0;
+	white-space: pre-line;
+}
